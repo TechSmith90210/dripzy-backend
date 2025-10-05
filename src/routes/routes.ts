@@ -1,6 +1,7 @@
 import express from 'express';
-import authRoutes from './authRoutes.js';
-import adminAuthRoutes from "./admin/adminAuthRoutes.js";
+import authRoutes from './auth.routes.js';
+import adminAuthRoutes from "./admin/auth.routes.js";
+import productRoutes from "./admin/productRoutes.js";
 
 const router = express.Router();
 
@@ -10,5 +11,6 @@ router.use('/auth', authRoutes);
 
 //admin routes
 router.use('/admin/auth', adminAuthRoutes);
+router.use("/admin/products", productRoutes);
 
 export default router;

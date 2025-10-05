@@ -1,11 +1,10 @@
 import mongoose, { Document } from "mongoose";
 
 interface IProduct extends Document {
-    productName: string;
-    productDesc: string;
+    name: string;
+    description: string;
     price: number;
-    image: string;
-    gallery?: string[];
+    images: string[];
     colors: string[];
     category?: string;
     sizes: string[];
@@ -19,12 +18,17 @@ interface IProduct extends Document {
 
 const productSchema = new mongoose.Schema<IProduct>(
     {
-        productName: { type: String, required: true },
-        productDesc: { type: String, required: true },
+        name: { type: String, required: true },
+        description: { type: String, required: true },
         price: { type: Number, required: true },
-        image: { type: String, required: true },
-        gallery: { type: [String], default: [] },
-        colors: { type: [String], required: true },
+        images: {
+            type: [String],
+            required: true,
+            validate: {
+                validator: (arr: string[]) => arr.length > 0,
+                message: "At least one image is required"
+            },
+        }, colors: { type: [String], required: true },
         category: { type: String },
         sizes: { type: [String], required: true },
         availableStock: { type: Number, required: true, default: 0 },
