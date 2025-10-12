@@ -16,7 +16,7 @@ export const createProduct = async (req: Request, res: Response) => {
     }
 }
 
-//read
+//read methods
 export const getAllProducts = async (req: Request, res: Response) => {
     try {
         const allProducts = await Product.find({});
@@ -31,22 +31,34 @@ export const getAllProducts = async (req: Request, res: Response) => {
     }
 }
 
+export const getProduct = async (req: Request, res: Response) => {
+    try {
+        const id = req.params.id;
+        const product = await Product.findById(id);
+        if (!product) return res.status(404).json({ message: "Product not found" });
+        res.json({ message: "Product found", product: product });
+    } catch (error) {
+        console.error(`Error getting single product : ${error}`);
+        res.status(500).json({ message: `Error getting single product : ${error}` });
+    }
+}
+
 //update
 export const editProduct = async (req: Request, res: Response) => {
     try {
         const id = req.params.id;
-        const { data } = req.body;
-        const updatedProduct = await Product.findByIdAndUpdate(id, {
-            $set: data
-        }, { new: true, runValidators: true });
+        const updatedProduct = await Product.findByIdAndUpdate(
+            id,
+            { $set: req.body },
+            { new: true, runValidators: true }
+        );
 
         res.status(200).json({ message: "Product updated Successfully", product: updatedProduct });
-
     } catch (error) {
         console.error(`Error updating product : ${error}`);
         res.status(500).json({ message: `Error updating product : ${error}` });
     }
-}
+};
 
 //delete
 export const deleteProduct = async (req: Request, res: Response) => {

@@ -13,7 +13,7 @@ interface IProduct extends Document {
     isFeatured?: boolean;
     tags?: string[];
     views?: number;
-    gender?: "male" | "female" | "unisex" | "kids";
+    gender?: "men" | "women" | "unisex" | "kids";
 }
 
 const productSchema = new mongoose.Schema<IProduct>(
@@ -42,7 +42,7 @@ const productSchema = new mongoose.Schema<IProduct>(
         views: { type: Number, default: 0 },
         gender: {
             type: String,
-            enum: ["male", "female", "unisex", "kids"],
+            enum: ["men", "women", "unisex", "kids"],
             default: "unisex"
         }
     },

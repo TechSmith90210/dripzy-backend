@@ -1,7 +1,7 @@
 import express from 'express';
 import authRoutes from './auth.routes.js';
 import adminAuthRoutes from "./admin/auth.routes.js";
-import productRoutes from "./admin/productRoutes.js";
+import productRoutes from "./admin/product.routes.js";
 
 const router = express.Router();
 

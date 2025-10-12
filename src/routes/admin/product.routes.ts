@@ -1,5 +1,5 @@
 import express from "express";
-import { createProduct, deleteProduct, editProduct, getAllProducts } from "../../controllers/admin/product.controller";
+import { createProduct, deleteProduct, editProduct, getAllProducts, getProduct } from "../../controllers/admin/product.controller";
 
 const router = express.Router();
 
@@ -8,6 +8,7 @@ router.post('/create', createProduct);
 
 //read
 router.get("/list", getAllProducts);
+router.get("/:id",getProduct);
 
 //update
 router.patch('/edit/:id', editProduct);
