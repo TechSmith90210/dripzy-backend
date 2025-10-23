@@ -1,17 +1,18 @@
 import express from "express";
+import { addItemToCart, clearCart, removeItemFromCart, getCart, getCartProduct, updateItem } from "../controllers/app/cart.controller";
 
 const router = express.Router();
 
-//get user cart
-router.get('/cart');
+router.get('/getCart', getCart);
 
-//add to cart
-router.post('/cart/add');
+router.get('/getCartItem', getCartProduct);
 
-//update cart
-router.patch('/cart/update');
+router.post('/addItem', addItemToCart);
 
-//remove from cart
-router.delete('/cart/remove');
+router.patch('/updateItem', updateItem);
+
+router.delete('/removeItem', removeItemFromCart);
+
+router.delete('/clearCart', clearCart);
 
 export default router;

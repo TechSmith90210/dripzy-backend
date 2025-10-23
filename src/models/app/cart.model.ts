@@ -9,7 +9,7 @@ export interface ICartProduct {
 
 // Cart interface
 export interface ICart extends Document {
-  user: Types.ObjectId; // References User
+  userId: Types.ObjectId; // References User
   products: ICartProduct[];
   createdAt: Date;
   updatedAt: Date;
@@ -18,7 +18,7 @@ export interface ICart extends Document {
 // Mongoose Schema
 const CartSchema: Schema<ICart> = new Schema(
   {
-    user: {
+    userId: {
       type: Schema.Types.ObjectId,
       required: true,
       unique: true,
