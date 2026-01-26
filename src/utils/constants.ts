@@ -1,0 +1,4 @@
+export const CONSTANTS = {
+  FREE_SHIPPING_THRESHOLD: 3000,
+  SHIPPING_PRICE: 80,
+} as const;

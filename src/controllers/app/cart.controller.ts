@@ -1,6 +1,7 @@
 import { Response } from "express";
 import { CustomRequest } from "../../middlewares/auth.middleware";
-import Cart from "../../models/app/cart.model";
+import Cart, { ICartPopulated } from "../../models/app/cart.model";
+import { CONSTANTS } from "../../utils/constants";
 export const getCart = async (req: CustomRequest, res: Response) => {
     const userId = req.userId;
 
@@ -15,7 +16,7 @@ export const getCart = async (req: CustomRequest, res: Response) => {
 
         const cart = await Cart.findOne({ userId: userId })
             .populate({ path: "products.productId" })
-            .exec();
+            .lean<ICartPopulated>();
 
         if (!cart) {
             return res.status(404).json({ message: "No cart found" });
@@ -23,9 +24,28 @@ export const getCart = async (req: CustomRequest, res: Response) => {
 
         console.log(cart);
 
+        const round = (n: number) => Math.round(n * 100) / 100;
+
+        //values for the ui price breakdown
+        const subTotal = round(cart.products.reduce((sum, item) => {
+            return sum + (item.productId.price * item.quantity);
+        }, 0));
+
+        const isFreeShippingEligible = subTotal >=  CONSTANTS.FREE_SHIPPING_THRESHOLD;
+
+        const shippingPrice = isFreeShippingEligible ? 0 : CONSTANTS.SHIPPING_PRICE;
+
+        const totalValue = round(subTotal + shippingPrice);
+
         return res.status(200).json({
             message: "Cart Fetched Successfully",
             cart,
+            priceBreakdown: {
+                subTotal,
+                isFreeShippingEligible,
+                shippingPrice,
+                totalValue
+            }
         });
     } catch (error) {
         console.error("Error fetching cart:", error);
@@ -43,7 +63,7 @@ export const getCartProduct = async (req: CustomRequest, res: Response) => {
         });
     }
 
-    const { productId, size } = req.body;
+    const { productId, size } = req.query;
 
     if (!productId || !size) {
         return res.status(400).json({
@@ -58,9 +78,12 @@ export const getCartProduct = async (req: CustomRequest, res: Response) => {
             .exec();
 
         if (!cart) {
-            return res.status(404).json({
-                message: "Cart not found",
-                success: false,
+            // 1. Cart not found: Create one and return quantity: 0.
+            await Cart.create({ userId, products: [] });
+            return res.status(200).json({
+                message: "Cart created and item quantity is 0",
+                success: true,
+                quantity: 0
             });
         }
 
@@ -70,9 +93,10 @@ export const getCartProduct = async (req: CustomRequest, res: Response) => {
         );
 
         if (!product) {
-            return res.status(404).json({
+            return res.status(200).json({
                 message: "No product found like this in cart",
-                success: false,
+                success: true,
+                quantity: 0
             });
         }
 
@@ -101,7 +125,7 @@ export const addItemToCart = async (req: CustomRequest, res: Response) => {
         const existingCart = await Cart.findOne({ userId });
         if (!existingCart) {
             const newCart = await Cart.create({ userId, products: [{ productId, size, quantity: 1 }] });
-            return res.status(201).json({ message: "Item added", cart: newCart });
+            return res.status(201).json({ message: "Item added", cart: newCart, success: true });
         }
 
         const alreadyInCart = existingCart.products.find(
@@ -109,13 +133,15 @@ export const addItemToCart = async (req: CustomRequest, res: Response) => {
         );
 
         if (alreadyInCart) {
-            return res.status(409).json({ message: "Item already in cart" });
+            alreadyInCart.quantity += 1; // increment
+            await existingCart.save();
+            return res.status(200).json({ message: "Item quantity updated", cart: existingCart, success: true });
         }
 
         existingCart.products.push({ productId, size, quantity: 1 });
         await existingCart.save();
 
-        return res.status(201).json({ message: "Item added", cart: existingCart });
+        return res.status(201).json({ message: "Item added", cart: existingCart, success: true });
     } catch (error) {
         console.error(error);
         return res.status(500).json({ message: "failed to add to cart" });
@@ -128,16 +154,26 @@ export const updateItem = async (req: CustomRequest, res: Response) => {
 
     const { productId, size, quantity } = req.body;
 
-    if (!productId || !size || quantity === undefined || typeof quantity !== 'number' || quantity < 1) {
+    if (!productId || !size || quantity === undefined) {
         return res.status(400).json({
             message: "Invalid or missing product ID, size, or quantity (must be 1 or more)",
             success: false,
         });
     }
 
+    if (quantity < 0) {
+        return res.status(400).json({ message: "Quantity must be 0 or more" });
+    }
+
     try {
         const cart = await Cart.findOne({ userId }).exec();
 
+        if (!cart) {
+            return res.status(404).json({
+                message: "Cart not found for this user",
+                success: false,
+            });
+        }
         const productToUpdate = cart?.products.find(
             p => p.productId.toString() === productId && p.size === size
         );
@@ -149,15 +185,20 @@ export const updateItem = async (req: CustomRequest, res: Response) => {
             });
         };
 
-        productToUpdate.quantity = quantity;
+        //if setting quantity to 0 (basically removing thr item from the cart)
+        if (quantity === 0) {
+            cart.products = cart?.products.filter(
+                p => !(p.productId.toString() == productId && p.size === size)
+            );
+        } else {
+            productToUpdate.quantity = quantity;
+        }
 
-        await cart?.save();
+        await cart.save();
 
         return res.status(200).json({
-            message: "Item quantity updated successfully",
+            message: quantity === 0 ? "Item removed from cart" : "Item quantity updated successfully",
             success: true,
-            quantity: productToUpdate.quantity,
-            cart: cart
         });
     } catch (error) {
         console.error(error);
@@ -211,7 +252,6 @@ export const removeItemFromCart = async (req: CustomRequest, res: Response) => {
         return res.status(200).json({
             message: "Item removed from cart successfully",
             success: true,
-            cart: updatedCart, // Return the cart reflecting the deletion
         });
 
     } catch (error) {

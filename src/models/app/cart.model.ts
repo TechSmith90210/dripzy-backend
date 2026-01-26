@@ -15,6 +15,23 @@ export interface ICart extends Document {
   updatedAt: Date;
 }
 
+export interface IProduct extends Document {
+  _id: Types.ObjectId;
+  name: string;
+  price: number;
+}
+
+export interface ICartProductPopulated {
+  productId: IProduct;   // <-- KEY LINE
+  quantity: number;
+  size: string;
+}
+
+export interface ICartPopulated extends Document {
+  userId: Types.ObjectId;
+  products: ICartProductPopulated[];
+}
+
 // Mongoose Schema
 const CartSchema: Schema<ICart> = new Schema(
   {
