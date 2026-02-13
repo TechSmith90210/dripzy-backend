@@ -1,19 +1,16 @@
 import express from "express";
 import { verifyToken } from "../middlewares/auth.middleware";
+import { addToWishlist, getWishlist, removeFromWishlist } from "../controllers/app/wishlist.controller";
 
 const router = express.Router();
 
 //paths start here
 
 //GET THE WISHLIST
-router.get('/', verifyToken, );
+router.get('/', verifyToken, getWishlist);
 
 //ADD PRODUCT TO THE WISHLIST
-router.post('/', verifyToken,);
+router.post('/', verifyToken, addToWishlist);
 
 //REMOVE FROM WISHLIST
-router.delete('/:productId', verifyToken, );
-
-
-//CHECK IF PRODUCT IS IN THE USER WISHLIST
-router.get('/:productId', verifyToken,);
+router.delete('/:productId', verifyToken,removeFromWishlist);

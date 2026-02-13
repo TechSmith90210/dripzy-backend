@@ -1,38 +1,71 @@
-import { Request, Response } from "express";
+import { Response } from "express";
 import { CustomRequest } from "../../middlewares/auth.middleware";
-import Wishlist, { IWishlist } from "../../models/app/wishlist.model";
+import * as wishlistService from "../../services/wishlist.service";
 
 export const getWishlist = async (req: CustomRequest, res: Response) => {
-    const userId = req.userId;
-
-    if (!userId) {
-        return res.status(401).json({
-            message: "User Id Required to access the wishlist"
-        });
-    }
+    const userId = req.userId!;
 
     try {
-        console.log(`fetching wishlist for the user: ${userId}`);
+        const wishlist = await wishlistService.getWishlist({
+            userId: userId
+        });
 
-        const wishlist = await Wishlist.findOneAndUpdate(
-            { user_id: userId },
-            {},
-            { upsert: true, new: true }
-        ).populate("items");
-
-        res.status(200).json({
-            success:true,
-            wishlist: wishlist
+        return res.status(200).json({
+            success: true,
+            wishlist
         });
 
     } catch (error: unknown) {
+        console.error(error);
+        return res.status(500).json({
+            message: "Something went wrong",
+        });
+    }
+}
+
+export const addToWishlist = async (req: CustomRequest, res: Response) => {
+    const userId = req.userId!;
+    try {
+        const { productId }: { productId: string } = req.body;
+        const wishlist = await wishlistService.addToWishlist({ userId: userId, productId: productId });
+
+        return res.status(200).json({
+            success: true,
+            wishlist
+        });
+
+    } catch (error) {
+        console.error(error);
         if (error instanceof Error) {
-            console.error(error.message);
-            return res.status(500).json({
+            return res.status(400).json({
                 message: error.message,
             });
         }
+        return res.status(500).json({
+            message: "Something went wrong",
+        });
+    }
+}
 
+export const removeFromWishlist = async (req: CustomRequest, res: Response) => {
+    const userId = req.userId!;
+    try {
+        const { productId } = req.params;
+        //call wishlist service to remove an item
+        const wishlist = await wishlistService.removeFromWishlist({ userId: userId, productId: productId });
+
+        return res.status(204).json({
+            message: "successfully removed",
+            success: true,
+            wishlist
+        });
+    } catch (error) {
+        console.error(error);
+        if (error instanceof Error) {
+            return res.status(400).json({
+                message: error.message,
+            });
+        }
         return res.status(500).json({
             message: "Something went wrong",
         });
