@@ -1,5 +1,6 @@
 import mongoose, { model, Document } from "mongoose";
 import bcrypt from "bcrypt";
+import { CONSTANTS } from "../../utils/constants";
 export interface IUser extends Document {
     username?: string;
     address?: string;
@@ -13,7 +14,7 @@ const userSchema = new mongoose.Schema<IUser>({
     username: { type: String, required: false, unique: true },
     address: { type: String, default: '' },
     email: { type: String, required: false, unique: true },
-    profilePic: { type: String, default: '' },
+    profilePic: { type: String, default: CONSTANTS.DEFAULT_AVATAR_URL },
     password: { type: String, required: true }
 },
     { timestamps: true });

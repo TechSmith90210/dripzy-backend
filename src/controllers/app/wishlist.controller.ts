@@ -27,11 +27,11 @@ export const addToWishlist = async (req: CustomRequest, res: Response) => {
     const userId = req.userId!;
     try {
         const { productId }: { productId: string } = req.body;
-        const wishlist = await wishlistService.addToWishlist({ userId: userId, productId: productId });
+        const wishlistItem = await wishlistService.addToWishlist({ userId: userId, productId: productId });
 
         return res.status(200).json({
             success: true,
-            wishlist
+            wishlistItem
         });
 
     } catch (error) {
@@ -54,11 +54,9 @@ export const removeFromWishlist = async (req: CustomRequest, res: Response) => {
         //call wishlist service to remove an item
         const wishlist = await wishlistService.removeFromWishlist({ userId: userId, productId: productId });
 
-        return res.status(204).json({
-            message: "successfully removed",
-            success: true,
-            wishlist
-        });
+        console.log(`Wishlist item removed: ${wishlist}`);
+
+        return res.status(204).send();
     } catch (error) {
         console.error(error);
         if (error instanceof Error) {

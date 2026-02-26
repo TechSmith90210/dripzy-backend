@@ -14,3 +14,6 @@ router.post('/', verifyToken, addToWishlist);
 
 //REMOVE FROM WISHLIST
 router.delete('/:productId', verifyToken,removeFromWishlist);
+
+
+export default router;

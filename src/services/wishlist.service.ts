@@ -8,7 +8,7 @@ export const getWishlist = async ({ userId }: { userId: string }) => {
         { user_id: userId },
         {},
         { upsert: true, new: true }
-    ).populate("items");
+    ).populate("items.product");
 
     return wishlist;
 }
@@ -33,24 +33,28 @@ export const addToWishlist = async ({
     let wishlist = await Wishlist.findOne({ user_id: userId });
 
     if (!wishlist) {
-        return await Wishlist.create({
+        wishlist = await Wishlist.create({
             user_id: userId,
-            items: [productObjectId],
+            items: [{ product: productObjectId }],
         });
+        await wishlist.populate("items.product");
+        return wishlist.items[wishlist.items.length - 1];
     }
 
     const alreadyExists = wishlist.items.some((item) =>
-        item.equals(productObjectId)
+        item.product.equals(productObjectId)
     );
 
     if (!alreadyExists) {
-        wishlist.items.push(productObjectId);
+        wishlist.items.push({
+            product: productObjectId,
+        });
         await wishlist.save();
+        await wishlist.populate("items.product");
+        return wishlist.items[wishlist.items.length - 1];
     } else {
         throw new Error("Product already added to wishlist");
     }
-
-    return wishlist;
 };
 
 export const removeFromWishlist = async ({ userId, productId }: { userId: string, productId: string }) => {
@@ -58,12 +62,13 @@ export const removeFromWishlist = async ({ userId, productId }: { userId: string
         throw new Error("invalid productId");
     }
 
-    const wishlist = await Wishlist.findOneAndUpdate({
+    let wishlist = await Wishlist.findOneAndUpdate({
         user_id: userId,
-        items: productId
-    }, { $pull: { items: productId } }, { new: true });
+    }, { $pull: { items: { product: productId } } }, { new: true });
 
     if (!wishlist) {
         throw new Error("product to delete doesnt exist");
     }
+
+    return wishlist.populate("items.product");
 }

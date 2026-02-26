@@ -4,6 +4,7 @@ import adminAuthRoutes from "./admin/auth.routes.js";
 import productRoutes from "./admin/product.routes.js";
 import appProductRoutes from "./product.routes.js";
 import cartRoutes from "./cart.routes.js";
+import wishlistRoutes from "./wishlist.routes.js";
 import { verifyToken } from '../middlewares/auth.middleware.js';
 
 const router = express.Router();
@@ -13,6 +14,7 @@ const router = express.Router();
 router.use('/auth', authRoutes);
 router.use('/products', verifyToken, appProductRoutes);
 router.use('/cart', verifyToken, cartRoutes);
+router.use('/wishlist', verifyToken, wishlistRoutes);
 
 //admin routes
 router.use('/admin/auth', adminAuthRoutes);
