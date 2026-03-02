@@ -1,6 +1,6 @@
 import express from "express";
 import { verifyToken } from "../middlewares/auth.middleware";
-import { addAddress, deleteAddress, getAddresses, setDefaultAddress, updateAddress } from "../controllers/app/address.controller";
+import { addAddress, deleteAddress, getAddresses, setDefaultAddress, updateAddress } from "../controllers/app/address.controller.js";
 
 const router = express.Router();
 

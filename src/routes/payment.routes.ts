@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { createMockOrder, getOrderDetails, getOrderHistory } from '../controllers/app/payment.controller';
+import { createMockOrder, getOrderDetails, getOrderHistory } from '../controllers/app/payment.controller.js';
 
 const router = Router();
 

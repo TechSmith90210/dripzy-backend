@@ -1,6 +1,6 @@
 import express from "express";
 import { verifyToken } from "../middlewares/auth.middleware";
-import { addToWishlist, getWishlist, removeFromWishlist } from "../controllers/app/wishlist.controller";
+import { addToWishlist, getWishlist, removeFromWishlist } from "../controllers/app/wishlist.controller.js";
 
 const router = express.Router();
 
