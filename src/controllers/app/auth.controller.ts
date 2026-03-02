@@ -123,3 +123,13 @@ export const getUserData = async (req: Request, res: Response) => {
     res.status(500).json({ message: 'Error getting user data', error: error });
   }
 }
+
+export const logout = async (req: Request, res: Response) => {
+  try {
+
+  } catch (error) {
+    console.error('Error getting user data:', error);
+    res.status(500).json({ message: 'Error getting user data', error: error });
+
+  }
+}

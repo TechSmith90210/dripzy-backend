@@ -13,12 +13,12 @@ router.get('/', getAddresses);
 router.post('/', addAddress);
 
 //UPDATE ADDRESS OF USER
-router.put('/:id', updateAddress);
+router.put('/:addressId', updateAddress);
 
 //SET DEFAULT ADDRESS OF USER
 router.patch('/:id/default', setDefaultAddress);
 
 //DELETE AN ADDRESS OF USER
-router.delete('/:id', deleteAddress);
+router.delete('/:addressId', deleteAddress);
 
 export default router;

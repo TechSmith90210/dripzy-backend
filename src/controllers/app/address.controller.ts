@@ -7,7 +7,7 @@ export const getAddresses = async (req: CustomRequest, res: Response) => {
 
     try {
         const addresses = await Address.find({ user_id: userId })
-        .sort({ is_default: -1, createdAt: -1 });
+            .sort({ is_default: -1, createdAt: -1 });
 
         console.log("addresses found:", addresses);
 
@@ -35,24 +35,34 @@ export const addAddress = async (req: CustomRequest, res: Response) => {
             phone,
             line1,
             line2,
-            postal_code
+            postal_code,
+            is_default
         }: {
             label: string,
             receiver_name: string,
             phone: string,
             line1: string,
             line2?: string,
-            postal_code: string
+            postal_code: string,
+            is_default: boolean
         } = req.body;
 
-        let hasAddressAlready;
         const addressCount = await Address.countDocuments({ user_id: userId });
+        const isFirstAddress = addressCount === 0;
 
-        hasAddressAlready = addressCount > 0;
+        const shouldBeDefault = isFirstAddress || is_default === true;
+
+        //if default is true we set all other addresses to not default
+        if (shouldBeDefault) {
+            await Address.updateMany(
+                { user_id: userId, is_default: true }, // Optimization: Only find the one that IS default
+                { $set: { is_default: false } }
+            );
+        }
 
         const newAddress = await Address.create({
             user_id: userId,
-            is_default: hasAddressAlready == true ? false : true,
+            is_default: shouldBeDefault,
             label,
             receiver_name,
             phone,
