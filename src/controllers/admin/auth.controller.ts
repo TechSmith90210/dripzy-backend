@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import adminUser from '../../models/admin/admin.user.model';
+import adminUser from '../../models/admin/admin.user.model.js';
 import jwt from "jsonwebtoken";
 export const login = async (req: Request, res: Response) => {
     try {

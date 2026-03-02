@@ -1,6 +1,6 @@
 import mongoose, { model, Document } from "mongoose";
 import bcrypt from "bcrypt";
-import { CONSTANTS } from "../../utils/constants";
+import { CONSTANTS } from "../../utils/constants.js";
 export interface IUser extends Document {
     username?: string;
     address?: string;

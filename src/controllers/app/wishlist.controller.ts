@@ -1,6 +1,6 @@
 import { Response } from "express";
 import { CustomRequest } from "../../middlewares/auth.middleware.js";
-import * as wishlistService from "../../services/wishlist.service";
+import * as wishlistService from "../../services/wishlist.service.js";
 
 export const getWishlist = async (req: CustomRequest, res: Response) => {
     const userId = req.userId!;

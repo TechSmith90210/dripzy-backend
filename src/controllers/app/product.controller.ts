@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import Product, { IProduct } from "../../models/product.model";
+import Product, { IProduct } from "../../models/product.model.js";
 
 function shuffleArray<T>(array: T[]): T[] {
   const arr = [...array]; // copy to avoid mutating original

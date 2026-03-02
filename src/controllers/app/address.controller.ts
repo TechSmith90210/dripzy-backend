@@ -1,6 +1,6 @@
 import { Response } from "express";
 import { CustomRequest } from "../../middlewares/auth.middleware.js";
-import Address from "../../models/app/address.model";
+import Address from "../../models/app/address.model.js";
 
 export const getAddresses = async (req: CustomRequest, res: Response) => {
     const userId = req.userId!;

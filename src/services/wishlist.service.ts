@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import Wishlist from "../models/app/wishlist.model";
+import Wishlist from "../models/app/wishlist.model.js";
 
 export const getWishlist = async ({ userId }: { userId: string }) => {
     console.log(`fetching wishlist for the user: ${userId}`);

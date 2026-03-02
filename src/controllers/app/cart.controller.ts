@@ -1,7 +1,7 @@
 import { Response } from "express";
 import { CustomRequest } from "../../middlewares/auth.middleware.js";
-import Cart, { ICartPopulated } from "../../models/app/cart.model";
-import { CONSTANTS } from "../../utils/constants";
+import Cart, { ICartPopulated } from "../../models/app/cart.model.js";
+import { CONSTANTS } from "../../utils/constants.js";
 export const getCart = async (req: CustomRequest, res: Response) => {
     const userId = req.userId;
 
