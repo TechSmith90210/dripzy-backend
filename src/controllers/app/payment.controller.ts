@@ -1,5 +1,5 @@
 import { Response } from "express";
-import { CustomRequest } from "../../middlewares/auth.middleware";
+import { CustomRequest } from "../../middlewares/auth.middleware.js";
 import Address from "../../models/app/address.model";
 import Order from "../../models/app/order.model";
 

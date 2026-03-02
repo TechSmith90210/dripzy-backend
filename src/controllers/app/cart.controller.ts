@@ -1,5 +1,5 @@
 import { Response } from "express";
-import { CustomRequest } from "../../middlewares/auth.middleware";
+import { CustomRequest } from "../../middlewares/auth.middleware.js";
 import Cart, { ICartPopulated } from "../../models/app/cart.model";
 import { CONSTANTS } from "../../utils/constants";
 export const getCart = async (req: CustomRequest, res: Response) => {
