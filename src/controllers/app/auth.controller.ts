@@ -1,6 +1,14 @@
 import { Request, Response } from 'express';
 import User from '../../models/app/user.model.js';
 import jwt from "jsonwebtoken";
+import admin from 'firebase-admin';
+
+if (admin.apps.length === 0) {
+  admin.initializeApp({
+    projectId: process.env.FIREBASE_PROJECT_ID || 'dripzy-42b70'
+  });
+}
+
 
 export const register = async (req: Request, res: Response) => {
   try {
@@ -123,6 +131,47 @@ export const getUserData = async (req: Request, res: Response) => {
     res.status(500).json({ message: 'Error getting user data', error: error });
   }
 }
+
+export const googleLogin = async (req: Request, res: Response) => {
+  try {
+    const { idToken } = req.body;
+    if (!idToken) {
+      return res.status(400).json({ message: 'Firebase ID Token is required' });
+    }
+
+    // Verify the ID token using Firebase Admin SDK
+    const decodedToken = await admin.auth().verifyIdToken(idToken);
+    const { email, name } = decodedToken;
+
+    if (!email) {
+      return res.status(400).json({ message: 'Email not provided by Google' });
+    }
+
+    // Find or create the user in MongoDB
+    let user = await User.findOne({ email });
+    if (!user) {
+      user = new User({
+        username: name || email.split('@')[0],
+        email: email,
+        authType: 'google',
+      });
+      await user.save();
+    }
+
+    // Sign JWT token
+    const token = jwt.sign(
+      { id: user.id, email: user.email },
+      process.env.JWT_SECRET_KEY!,
+      { expiresIn: '7d' }
+    );
+
+    const { password: _, ...userData } = user.toObject();
+    res.status(200).json({ message: 'Google login successful', user: userData, token });
+  } catch (err) {
+    console.error('Google Login error:', err);
+    res.status(500).json({ message: 'Error verifying Google token', error: err });
+  }
+};
 
 export const logout = async (req: Request, res: Response) => {
   try {
